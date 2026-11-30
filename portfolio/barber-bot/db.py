@@ -21,9 +21,13 @@ def init():
                 user_id INTEGER, user_name TEXT, phone TEXT,
                 service TEXT, barber TEXT,
                 start TEXT, duration INTEGER,
-                status TEXT DEFAULT 'active'
+                status TEXT DEFAULT 'active',
+                reminded INTEGER DEFAULT 0
             )"""
         )
+        cols = [r[1] for r in c.execute("PRAGMA table_info(bookings)")]
+        if "reminded" not in cols:  # стара база без цієї колонки
+            c.execute("ALTER TABLE bookings ADD COLUMN reminded INTEGER DEFAULT 0")
 
 
 def is_free(barber: str, start: datetime, duration: int) -> bool:
@@ -81,3 +85,20 @@ def cancel_booking(booking_id: int, user_id: int):
             return None
         c.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (booking_id,))
         return dict(r)
+
+
+def due_reminders(now: datetime, until: datetime):
+    """Активні записи, що почнуться між now і until, яким ще не нагадували."""
+    with _conn() as c:
+        return [
+            dict(r)
+            for r in c.execute(
+                "SELECT * FROM bookings WHERE status='active' AND reminded=0 AND start>? AND start<=?",
+                (now.isoformat(timespec="minutes"), until.isoformat(timespec="minutes")),
+            )
+        ]
+
+
+def mark_reminded(booking_id: int):
+    with _conn() as c:
+        c.execute("UPDATE bookings SET reminded=1 WHERE id=?", (booking_id,))

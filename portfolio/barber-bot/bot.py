@@ -21,6 +21,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
     CallbackQuery,
+    FSInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     KeyboardButton,
@@ -50,6 +51,15 @@ BARBERS = {
     "any": "Будь-який вільний",
 }
 
+# Опис майстрів для картки з фото. Фото кладуться в папку photos/ як <ключ>.jpg (напр. photos/max.jpg)
+BARBER_INFO = {
+    "max": "Топ-барбер, 7 років досвіду. Фейди, кроп, класика. Не любить поспішати 😎",
+    "oleg": "4 роки досвіду. Бороди, гоління небезпечною бритвою, текстурні стрижки.",
+}
+PHOTOS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos")
+
+REMIND_BEFORE_MIN = 120  # нагадування клієнту за 2 години
+
 WORK_START = 10  # з 10:00
 WORK_END = 20    # до 20:00
 SLOT_MINUTES = 30
@@ -73,8 +83,8 @@ class Booking(StatesGroup):
 MAIN_KB = ReplyKeyboardMarkup(
     keyboard=[
         [KeyboardButton(text="✂️ Записатися")],
-        [KeyboardButton(text="📋 Мої записи"), KeyboardButton(text="💈 Прайс")],
-        [KeyboardButton(text="📍 Контакти")],
+        [KeyboardButton(text="💈 Наші майстри"), KeyboardButton(text="💰 Прайс")],
+        [KeyboardButton(text="📋 Мої записи"), KeyboardButton(text="📍 Контакти")],
     ],
     resize_keyboard=True,
 )
@@ -116,7 +126,7 @@ async def start(message: Message, state: FSMContext):
     )
 
 
-@router.message(F.text == "💈 Прайс")
+@router.message(F.text == "💰 Прайс")
 async def price(message: Message):
     lines = [f"• {name} — <b>{p} грн</b> ({m} хв)" for name, p, m in SERVICES.values()]
     await message.answer("<b>Прайс</b>\n\n" + "\n".join(lines))
@@ -129,21 +139,61 @@ async def contacts(message: Message):
     )
 
 
+# ---------- Майстри з фото ----------
+
+def barber_photo(key: str):
+    for ext in ("jpg", "jpeg", "png"):
+        path = os.path.join(PHOTOS_DIR, f"{key}.{ext}")
+        if os.path.exists(path):
+            return FSInputFile(path)
+    return None
+
+
+@router.message(F.text == "💈 Наші майстри")
+async def masters(message: Message):
+    for key, info in BARBER_INFO.items():
+        caption = f"<b>{BARBERS[key]}</b>\n{info}"
+        markup = kb([[(f"✂️ Записатися до {BARBERS[key]}а", f"bookto:{key}")]])
+        photo = barber_photo(key)
+        if photo:
+            await message.answer_photo(photo, caption=caption, reply_markup=markup)
+        else:
+            await message.answer(caption, reply_markup=markup)
+
+
+@router.callback_query(F.data.startswith("bookto:"))
+async def book_to_barber(cb: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await state.update_data(preset_barber=cb.data.split(":")[1])
+    await state.set_state(Booking.service)
+    await cb.message.answer(f"Запис до <b>{BARBERS[cb.data.split(':')[1]]}а</b>. Обери послугу:", reply_markup=service_kb())
+    await cb.answer()
+
+
 # ---------- Запис ----------
+
+def service_kb():
+    return kb([[(f"{n} · {p} грн", f"srv:{k}")] for k, (n, p, _) in SERVICES.items()])
+
 
 @router.message(F.text == "✂️ Записатися")
 @router.message(Command("book"))
 async def book_start(message: Message, state: FSMContext):
     await state.clear()
     await state.set_state(Booking.service)
-    rows = [[(f"{n} · {p} грн", f"srv:{k}")] for k, (n, p, _) in SERVICES.items()]
-    await message.answer("Обери послугу:", reply_markup=kb(rows))
+    await message.answer("Обери послугу:", reply_markup=service_kb())
 
 
 @router.callback_query(Booking.service, F.data.startswith("srv:"))
 async def pick_service(cb: CallbackQuery, state: FSMContext):
     key = cb.data.split(":")[1]
     await state.update_data(service=key)
+    data = await state.get_data()
+    if data.get("preset_barber"):
+        await state.update_data(barber=data["preset_barber"])
+        await show_days(cb, state)
+        await cb.answer()
+        return
     await state.set_state(Booking.barber)
     rows = [[(name, f"brb:{k}")] for k, name in BARBERS.items()]
     await cb.message.edit_text(f"Послуга: <b>{SERVICES[key][0]}</b>\n\nДо якого майстра?", reply_markup=kb(rows))
@@ -257,6 +307,8 @@ async def confirm_yes(cb: CallbackQuery, state: FSMContext, bot: Bot):
         start=start_dt,
         duration=duration,
     )
+    if start_dt - datetime.now() <= timedelta(minutes=REMIND_BEFORE_MIN):
+        db.mark_reminded(booking_id)  # запис "на зараз", нагадувати нема сенсу
     await state.clear()
     await cb.message.edit_text(
         f"🎉 Готово! Чекаємо тебе {start_dt:%d.%m} о {start_dt:%H:%M}.\n📍 {ADDRESS}"
@@ -332,6 +384,31 @@ async def my_id(message: Message):
     await message.answer(f"Твій Telegram ID: <code>{message.from_user.id}</code>")
 
 
+# ---------- Нагадування ----------
+
+async def reminder_loop(bot: Bot):
+    """Раз на хвилину шукає записи, до яких лишилось <= 2 год, і нагадує клієнту."""
+    while True:
+        try:
+            now = datetime.now()
+            for b in db.due_reminders(now, now + timedelta(minutes=REMIND_BEFORE_MIN)):
+                start_dt = datetime.fromisoformat(b["start"])
+                try:
+                    await bot.send_message(
+                        b["user_id"],
+                        f"⏰ Нагадуємо: сьогодні о <b>{start_dt:%H:%M}</b> у тебе "
+                        f"{SERVICES[b['service']][0].lower()} у майстра {BARBERS[b['barber']]}а.\n"
+                        f"📍 {ADDRESS}\n\nНе встигаєш? Скасуй запис, щоб віконце забрав хтось інший 🙏",
+                        reply_markup=kb([[("❌ Скасувати запис", f"del:{b['id']}")]]),
+                    )
+                except Exception as e:
+                    logging.warning("Не вдалося нагадати #%s: %s", b["id"], e)
+                db.mark_reminded(b["id"])
+        except Exception:
+            logging.exception("Помилка в нагадуваннях")
+        await asyncio.sleep(60)
+
+
 async def main():
     from aiogram.client.default import DefaultBotProperties
 
@@ -343,6 +420,7 @@ async def main():
     bot = Bot(token, default=DefaultBotProperties(parse_mode="HTML"))
     dp = Dispatcher()
     dp.include_router(router)
+    asyncio.create_task(reminder_loop(bot))
     await dp.start_polling(bot)
 
 
