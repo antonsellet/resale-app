@@ -7,5 +7,5 @@ rm -f "$HOME"/www/dbg-*.txt
 cd "$(dirname "$0")"
 git pull -q || true
 cd "$1"
-python3 -m pip install --user -q -r requirements.txt
+python3 -c "import aiogram" 2>/dev/null || python3 -m pip install --user -q -r requirements.txt
 exec python3 -u bot.py
