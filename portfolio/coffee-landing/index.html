@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кав'ярня «Тепло» — Харків</title>
+<meta name="description" content="Спешелті кава, домашня випічка та сніданки весь день. Харків, центр.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f1e8; --surface:#fffaf3; --ink:#2a1d14; --muted:#7a6656;
+    --accent:#c0602b; --accent-ink:#fff; --line:#e6d9c7; --dark:#2a1d14;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:10;background:rgba(247,241,232,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:Fraunces,serif;font-weight:700;font-size:22px;text-decoration:none}
+  .logo span{color:var(--accent)}
+  .links{display:flex;gap:28px;font-weight:600;font-size:15px}
+  .links a{text-decoration:none;color:var(--muted)}
+  .links a:hover{color:var(--ink)}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(192,96,43,.3)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+  .btn.sm{padding:9px 16px;font-size:14px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding-top:72px;padding-bottom:80px}
+  .tag{display:inline-block;background:#f0dfca;color:var(--accent);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:18px;letter-spacing:.02em}
+  .hero h1{font-size:clamp(40px,6vw,68px);margin-bottom:20px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{font-size:18px;color:var(--muted);max-width:480px;margin-bottom:30px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-art{aspect-ratio:1/1;border-radius:32px;background:
+      radial-gradient(circle at 50% 46%,#6b3e22 0 22%,#8a5330 22.5% 26%,transparent 26.5%),
+      radial-gradient(circle at 50% 46%,#fffaf3 0 33%,transparent 33.5%),
+      linear-gradient(145deg,#e7c9a5,#c0602b);
+    position:relative;box-shadow:0 30px 60px rgba(42,29,20,.18)}
+  .hero-art::after{content:"з 8:00 щодня";position:absolute;left:24px;bottom:24px;background:var(--surface);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px}
+  .stats{display:flex;gap:36px;margin-top:40px}
+  .stats b{display:block;font-family:Fraunces,serif;font-size:28px}
+  .stats span{color:var(--muted);font-size:14px}
+
+  section{padding:80px 0}
+  .head{text-align:center;max-width:600px;margin:0 auto 48px}
+  .head h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+  .head p{color:var(--muted)}
+
+  /* menu */
+  .tabs{display:flex;justify-content:center;gap:8px;margin-bottom:32px;flex-wrap:wrap}
+  .tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);padding:10px 20px;border-radius:999px;cursor:pointer;color:var(--muted)}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .menu{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 48px;max-width:820px;margin:0 auto}
+  .item{display:flex;align-items:baseline;gap:10px;padding:16px 0;border-bottom:1px dashed var(--line)}
+  .item h3{font-family:Manrope,sans-serif;font-size:17px}
+  .item small{display:block;color:var(--muted);font-size:14px}
+  .item .dots{flex:1}
+  .item .price{font-weight:700;color:var(--accent);white-space:nowrap}
+  .menu[hidden]{display:none}
+
+  /* features */
+  .features{background:var(--dark);color:#f7f1e8}
+  .features .head p{color:#c9b8a6}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{background:#3a2a1f;border-radius:24px;padding:32px}
+  .card .ico{font-size:34px;margin-bottom:16px}
+  .card h3{font-size:22px;margin-bottom:8px}
+  .card p{color:#c9b8a6}
+
+  /* reviews */
+  .reviews .grid3 .card{background:var(--surface);border:1px solid var(--line)}
+  .reviews .card p{color:var(--ink);margin-bottom:16px}
+  .stars{color:var(--accent);letter-spacing:2px;margin-bottom:10px}
+  .who{font-weight:700;font-size:14px;color:var(--muted)}
+
+  /* visit */
+  .visit{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+  .info{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:36px}
+  .info h2{font-size:36px;margin-bottom:24px}
+  .row{display:flex;gap:14px;margin-bottom:18px}
+  .row b{display:block}
+  .row span{color:var(--muted)}
+  .map{border-radius:24px;min-height:320px;background:
+      linear-gradient(90deg,transparent 48%,#e6d9c7 48% 52%,transparent 52%),
+      linear-gradient(0deg,transparent 30%,#e6d9c7 30% 34%,transparent 34%),
+      linear-gradient(0deg,transparent 70%,#e6d9c7 70% 73%,transparent 73%),#efe4d4;
+    position:relative;border:1px solid var(--line)}
+  .pin{position:absolute;left:50%;top:32%;transform:translate(-50%,-100%);background:var(--accent);color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+  .pin::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--accent);border-bottom:0}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:820px){
+    .links{display:none}
+    .hero{grid-template-columns:1fr;padding-top:40px;padding-bottom:56px;gap:32px}
+    .hero-art{max-width:420px;width:100%;margin:0 auto}
+    .menu,.grid3,.visit{grid-template-columns:1fr}
+    section{padding:56px 0}
+    .stats{gap:24px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="#" class="logo">Тепло<span>.</span></a>
+    <div class="links">
+      <a href="#menu">Меню</a>
+      <a href="#about">Про нас</a>
+      <a href="#reviews">Відгуки</a>
+      <a href="#visit">Контакти</a>
+    </div>
+    <a href="#visit" class="btn sm">Забронювати стіл</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="tag">☕ Харків · центр</span>
+      <h1>Кава, з якою <em>тепло</em> навіть у грудні</h1>
+      <p>Спешелті кава від локальних обсмажувачів, свіжа випічка щоранку та сніданки весь день.</p>
+      <div class="cta">
+        <a href="#menu" class="btn">Дивитись меню</a>
+        <a href="#visit" class="btn ghost">Як нас знайти</a>
+      </div>
+      <div class="stats">
+        <div><b>4.9★</b><span>Google Maps</span></div>
+        <div><b>12</b><span>видів кави</span></div>
+        <div><b>3 роки</b><span>з вами</span></div>
+      </div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Чашка кави"></div>
+  </div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="head">
+        <h2>Меню</h2>
+        <p>Ціни актуальні. Рослинне молоко без доплати.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="coffee">Кава</button>
+        <button data-tab="food">Сніданки</button>
+        <button data-tab="sweet">Випічка</button>
+      </div>
+
+      <div class="menu" data-panel="coffee">
+        <div class="item"><div><h3>Еспресо</h3><small>Ефіопія, мита обробка</small></div><span class="dots"></span><span class="price">55 ₴</span></div>
+        <div class="item"><div><h3>Капучино</h3><small>250 мл</small></div><span class="dots"></span><span class="price">75 ₴</span></div>
+        <div class="item"><div><h3>Флет вайт</h3><small>подвійний шот</small></div><span class="dots"></span><span class="price">80 ₴</span></div>
+        <div class="item"><div><h3>Раф лавандовий</h3><small>фірмовий</small></div><span class="dots"></span><span class="price">95 ₴</span></div>
+        <div class="item"><div><h3>Фільтр V60</h3><small>сорт дня</small></div><span class="dots"></span><span class="price">85 ₴</span></div>
+        <div class="item"><div><h3>Какао з маршмелоу</h3><small>для тих, хто без кави</small></div><span class="dots"></span><span class="price">70 ₴</span></div>
+      </div>
+      <div class="menu" data-panel="food" hidden>
+        <div class="item"><div><h3>Сирники</h3><small>зі сметаною та ягідним соусом</small></div><span class="dots"></span><span class="price">145 ₴</span></div>
+        <div class="item"><div><h3>Шакшука</h3><small>з хлібом на заквасці</small></div><span class="dots"></span><span class="price">165 ₴</span></div>
+        <div class="item"><div><h3>Тост з авокадо</h3><small>яйце пашот, руккола</small></div><span class="dots"></span><span class="price">175 ₴</span></div>
+        <div class="item"><div><h3>Гранола</h3><small>йогурт, мед, сезонні фрукти</small></div><span class="dots"></span><span class="price">120 ₴</span></div>
+      </div>
+      <div class="menu" data-panel="sweet" hidden>
+        <div class="item"><div><h3>Круасан</h3><small>вершкове масло</small></div><span class="dots"></span><span class="price">60 ₴</span></div>
+        <div class="item"><div><h3>Сінабон</h3><small>з крем-сиром</small></div><span class="dots"></span><span class="price">85 ₴</span></div>
+        <div class="item"><div><h3>Чізкейк Сан-Себастьян</h3><small>шматочок</small></div><span class="dots"></span><span class="price">110 ₴</span></div>
+        <div class="item"><div><h3>Брауні</h3><small>з горіхами</small></div><span class="dots"></span><span class="price">75 ₴</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="features">
+    <div class="wrap">
+      <div class="head">
+        <h2>Чому до нас повертаються</h2>
+        <p>Маленька кав'ярня, де бариста пам'ятає ваше замовлення.</p>
+      </div>
+      <div class="grid3">
+        <div class="card"><div class="ico">🌱</div><h3>Локальна обсмажка</h3><p>Працюємо з харківськими обсмажувачами, зерно не старше двох тижнів.</p></div>
+        <div class="card"><div class="ico">🥐</div><h3>Печемо самі</h3><p>Круасани та сінабони щоранку о 7:00. Після обіду можуть закінчитись.</p></div>
+        <div class="card"><div class="ico">💻</div><h3>Можна працювати</h3><p>Швидкий Wi-Fi, розетки біля кожного столу та генератор на випадок відключень.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="reviews">
+    <div class="wrap">
+      <div class="head"><h2>Що кажуть гості</h2></div>
+      <div class="grid3">
+        <div class="card"><div class="stars">★★★★★</div><p>Найкращий флет вайт у центрі. І сирники як у бабусі.</p><div class="who">Олена, Google Maps</div></div>
+        <div class="card"><div class="stars">★★★★★</div><p>Працюю тут з ноутом кожну суботу. Світло є завжди, бариста супер.</p><div class="who">Дмитро, Instagram</div></div>
+        <div class="card"><div class="stars">★★★★★</div><p>Лавандовий раф — це любов. Приводжу сюди всіх друзів.</p><div class="who">Марія, Google Maps</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap visit">
+      <div class="info">
+        <h2>Приходьте в гості</h2>
+        <div class="row"><span>📍</span><div><b>вул. Прикладна, 1</b><span>Харків, 5 хв від метро</span></div></div>
+        <div class="row"><span>🕗</span><div><b>Пн–Пт 8:00–21:00</b><span>Сб–Нд 9:00–22:00</span></div></div>
+        <div class="row"><span>📞</span><div><b>+380 00 000 00 00</b><span>бронювання столів</span></div></div>
+        <div class="cta" style="margin-top:28px">
+          <a href="#" class="btn">Написати в Telegram</a>
+          <a href="#" class="btn ghost">Instagram</a>
+        </div>
+      </div>
+      <div class="map" aria-label="Карта"><div class="pin">Тепло ☕</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Кав'ярня «Тепло»</span>
+    <span>Демо-сайт для портфоліо</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+      document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.tab});
+    });
+  });
+</script>
+</body>
+</html>
