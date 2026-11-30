@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>zapys — онлайн-запис для салонів Харкова</title>
+<meta name="description" content="zapys — Telegram-боти для запису клієнтів і сайти для салонів краси, барбершопів і студій у Харкові. Запис 24/7, нагадування, без дзвінків.">
+<meta property="og:title" content="zapys — онлайн-запис для салонів у Telegram">
+<meta property="og:description" content="Бот приймає записи 24/7 і сам нагадує клієнтам про візит. Харків.">
+<meta property="og:image" content="img/avatar.png">
+<link rel="icon" href="img/avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+<style>
+:root{
+  --blue:#3447F5; --blue-2:#4A5BFF; --navy:#121638; --peach:#FF9C74;
+  --bg:#F4F5FF; --surface:#FFFFFF; --ink:#121638; --muted:#5A5F86; --line:#E1E4FA;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C0F2A; --surface:#161A3F; --ink:#EEF0FF; --muted:#A6ABD6; --line:#272C5C; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C0F2A; --surface:#161A3F; --ink:#EEF0FF; --muted:#A6ABD6; --line:#272C5C; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4.4vw,44px);margin-bottom:12px}
+.lead{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 32px}
+section{padding:72px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-peach{background:var(--peach);color:var(--navy)}
+.btn-ghost{border:2px solid rgba(255,255,255,.8);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;padding:28px 0 88px;overflow:hidden}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;text-decoration:none;color:#fff}
+.logo b{display:grid;place-items:center;width:36px;height:36px;background:#fff;color:var(--blue);border-radius:9px;font-size:20px}
+.pill{border:2px solid #fff;border-radius:999px;padding:6px 16px;font-weight:700;letter-spacing:.12em;font-size:13px}
+.hero h1{font-size:clamp(40px,8vw,88px);font-weight:800;max-width:900px}
+.hero h1 span{color:var(--peach)}
+.hero p{font-size:clamp(18px,2.2vw,22px);max-width:620px;opacity:.92;margin:24px 0 32px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 36px;padding:0;list-style:none}
+.tags li{background:var(--blue-2);padding:9px 18px;border-radius:999px;font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+
+/* cards */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px}
+.card .ic{font-size:30px;margin-bottom:12px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{margin:0;color:var(--muted)}
+
+/* demo */
+.demo{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.demo .card{display:flex;flex-direction:column;gap:14px}
+.demo .card p{flex:1}
+.badge{align-self:flex-start;background:var(--peach);color:var(--navy);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.chat{background:#0E1230;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.chat div{max-width:85%;padding:8px 12px;border-radius:14px;line-height:1.4}
+.chat .bot{background:#252B5E;color:#E8EAFF;align-self:flex-start;border-bottom-left-radius:4px}
+.chat .me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat .kb{display:flex;gap:6px;flex-wrap:wrap;background:none;padding:0;max-width:100%}
+.chat .kb span{background:#1B2150;color:#C9CDFF;border:1px solid #333A7A;padding:6px 10px;border-radius:10px;font-size:13px}
+
+/* prices */
+.prices{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:stretch}
+.price{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column}
+.price.hot{background:var(--navy);color:#fff;border-color:var(--navy)}
+.price.hot p,.price.hot li{color:#C7CBF0}
+.price h3{font-size:18px}
+.price .sum{font-family:var(--display);font-size:40px;font-weight:800;margin:14px 0 4px}
+.price .sum small{font-size:16px;font-weight:600}
+.price p{color:var(--muted);margin:0 0 16px}
+.price ul{margin:0 0 22px;padding-left:20px;color:var(--muted);flex:1}
+.price li{margin:4px 0}
+.free{margin-top:20px;background:var(--peach);color:var(--navy);border-radius:22px;padding:24px 28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.free strong{font-family:var(--display);font-size:20px}
+.free p{margin:4px 0 0}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;font-family:var(--display);font-weight:800;margin-bottom:14px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps span{color:var(--muted)}
+
+/* faq */
+details{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--blue)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin:10px 0 0}
+
+/* contact */
+.contact{background:var(--blue);color:#fff;border-radius:28px;padding:clamp(28px,5vw,56px);text-align:left}
+.contact h2{color:#fff}
+.contact p{opacity:.9;font-size:18px;max-width:560px;margin:0 0 28px}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="logo" href="#"><b>z</b>zapys</a>
+      <span class="pill">ХАРКІВ</span>
+    </nav>
+    <h1>Онлайн-запис <span>для салонів</span> у Telegram</h1>
+    <p>Бот приймає записи 24/7 і сам нагадує клієнтам про візит. Без дзвінків, зошитів і «ой, я забула».</p>
+    <ul class="tags">
+      <li>✂️ Барбершопи</li><li>💅 Манікюр</li><li>✨ Брови і вії</li><li>💆 Масаж</li>
+    </ul>
+    <div class="cta">
+      <a class="btn btn-peach" href="https://t.me/barberlab_kh_demo_bot" target="_blank" rel="noopener">Спробувати демо-бота →</a>
+      <a class="btn btn-ghost" href="#contact">Хочу такого для салону</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Що робить бот</h2>
+    <p class="lead">Клієнт відкриває Telegram, обирає послугу, майстра і час. Ви отримуєте сповіщення. Все.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">🕐</div><h3>Запис 24/7</h3><p>Клієнти записуються вночі, у вихідні й поки ви працюєте. Без пропущених дзвінків.</p></div>
+      <div class="card"><div class="ic">🔔</div><h3>Нагадування</h3><p>Бот сам нагадує за добу і за 2 години. Менше «не прийшов і не попередив».</p></div>
+      <div class="card"><div class="ic">👩‍🎨</div><h3>Майстри і послуги</h3><p>Фото майстрів, ціни, тривалість. Бот показує лише вільні вікна.</p></div>
+      <div class="card"><div class="ic">📋</div><h3>Панель для вас</h3><p>Записи на день прямо в Telegram, закрити день одним натиском, відгуки клієнтів.</p></div>
+      <div class="card"><div class="ic">🌐</div><h3>Сайт-візитка</h3><p>Красива сторінка салону з цінами, роботами і кнопкою запису. Для Інсти і Google Maps.</p></div>
+      <div class="card"><div class="ic">📱</div><h3>Нічого не встановлювати</h3><p>Telegram і так є в кожного клієнта. Без додатків, без реєстрацій.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" style="padding-top:0">
+  <div class="wrap">
+    <h2>Подивіться самі</h2>
+    <p class="lead">Це демо-проєкти, щоб ви побачили, як усе виглядає. Для вашого салону зробимо так само, з вашою назвою, майстрами і цінами.</p>
+    <div class="demo">
+      <div class="card">
+        <span class="badge">ДЕМО · БОТ</span>
+        <h3>Barber Lab — бот запису</h3>
+        <div class="chat" aria-hidden="true">
+          <div class="bot">Привіт! Я бот Barber Lab ✂️ Оберіть послугу:</div>
+          <div class="kb"><span>Стрижка — 450 ₴</span><span>Борода — 300 ₴</span></div>
+          <div class="me">Стрижка</div>
+          <div class="bot">Майстер Олег, завтра 14:00 ✅ Нагадаю за 2 години!</div>
+        </div>
+        <p>Живий бот у Telegram. Запишіться на вигадану стрижку і подивіться, як це бачить клієнт.</p>
+        <a class="btn btn-blue" href="https://t.me/barberlab_kh_demo_bot" target="_blank" rel="noopener">Відкрити в Telegram →</a>
+      </div>
+      <div class="card">
+        <span class="badge">ДЕМО · САЙТ</span>
+        <h3>Nail Room — сайт манікюрної студії</h3>
+        <p>Сторінка студії: послуги і ціни, майстрині, роботи, кнопка запису в бот. Чудово працює з телефону.</p>
+        <a class="btn btn-blue" href="demo/nail/" target="_blank" rel="noopener">Відкрити сайт →</a>
+      </div>
+      <div class="card">
+        <span class="badge">ДЕМО · САЙТ</span>
+        <h3>«Тепло.» — сайт кавʼярні</h3>
+        <p>Лендинг для кавʼярні: меню, атмосфера, як дійти. Такий сайт можна зробити для будь-якого бізнесу.</p>
+        <a class="btn btn-blue" href="demo/coffee/" target="_blank" rel="noopener">Відкрити сайт →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prices" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ціни</h2>
+    <p class="lead">Разова оплата за запуск, далі невелика абонплата за сервер і підтримку. Оплата 50% на старті, 50% після запуску.</p>
+    <div class="prices">
+      <div class="price">
+        <h3>Бот запису</h3>
+        <div class="sum">5 000 <small>грн</small></div>
+        <p>разово</p>
+        <ul>
+          <li>Telegram-бот з вашими послугами і майстрами</li>
+          <li>Нагадування клієнтам</li>
+          <li>Панель записів для адміна</li>
+          <li>12 місяців сервера і підтримки включено</li>
+        </ul>
+        <a class="btn btn-blue" href="#contact">Обговорити</a>
+      </div>
+      <div class="price hot">
+        <h3>Бот + сайт</h3>
+        <div class="sum">9 000 <small>грн</small></div>
+        <p>разово</p>
+        <ul>
+          <li>Все з тарифу «Бот запису»</li>
+          <li>Сайт-візитка салону з кнопкою запису</li>
+          <li>Адаптація під телефон, посилання для Інсти</li>
+          <li>12 місяців сервера і підтримки включено</li>
+        </ul>
+        <a class="btn btn-peach" href="#contact">Обговорити</a>
+      </div>
+      <div class="price">
+        <h3>Після першого року</h3>
+        <div class="sum">300 <small>грн/міс</small></div>
+        <p>сервер і підтримка</p>
+        <ul>
+          <li>Бот працює 24/7 на нашому сервері</li>
+          <li>Зміни цін, майстрів, графіка</li>
+          <li>Допомога, якщо щось не так</li>
+        </ul>
+        <a class="btn btn-blue" href="#contact">Обговорити</a>
+      </div>
+    </div>
+    <div class="free">
+      <div style="font-size:34px">🎁</div>
+      <div>
+        <strong>Перші 3 салони — безкоштовно</strong>
+        <p>Зробимо бота і запустимо за 0 грн. Від вас лише чесний відгук і дозвіл показати ваш салон як приклад.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Як проходить робота</h2>
+    <p class="lead">Від першого повідомлення до запуску зазвичай 3–5 днів. Від вас приблизно 30 хвилин.</p>
+    <ol class="steps">
+      <li><b>Пишете нам</b><span>Розповідаєте про салон: послуги, майстри, графік.</span></li>
+      <li><b>Безкоштовне демо</b><span>Робимо бота з вашою назвою, ви тестуєте самі. Не сподобалось — нічого не платите.</span></li>
+      <li><b>Налаштування</b><span>Додаємо ціни, фото майстрів, тексти. Правимо, поки вам не сподобається.</span></li>
+      <li><b>Запуск</b><span>Бот працює, посилання в Інсті і на Google Maps. Показуємо, як ним користуватись.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Питання</h2>
+    <details><summary>Це не розвод? Чому перші безкоштовно?</summary><p>Ми молода харківська студія і нам потрібні перші реальні кейси. Тому перші 3 салони отримують бота за відгук. Ви нічого не платите наперед і можете спробувати демо до будь-яких домовленостей.</p></details>
+    <details><summary>Мої клієнти не розберуться</summary><p>Бот працює кнопками: послуга, майстер, час. Без введення тексту. Якщо людина вміє писати в Telegram, вона запишеться.</p></details>
+    <details><summary>А якщо світло вимкнуть?</summary><p>Бот працює на сервері в дата-центрі, а не на вашому телефоні. Відключення в салоні на нього не впливають.</p></details>
+    <details><summary>Можна змінювати ціни і графік?</summary><p>Так. Пишете нам, і ми оновлюємо протягом дня. Закрити окремий день можна самостійно прямо в боті.</p></details>
+    <details><summary>Що якщо захочу відмовитись?</summary><p>Без штрафів. Просто перестаєте платити абонплату, і ми вимикаємо бота. Список ваших клієнтів віддамо.</p></details>
+  </div>
+</section>
+
+<section id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact">
+      <h2>Хочете такого бота?</h2>
+      <p>Напишіть, як називається ваш салон. За 1–2 дні зробимо безкоштовне демо з вашою назвою, і ви самі вирішите.</p>
+      <div class="cta" id="contact-buttons">
+        <a class="btn btn-peach" id="tg-contact" href="https://t.me/barberlab_kh_demo_bot" target="_blank" rel="noopener">Спробувати демо-бота →</a>
+        <a class="btn btn-ghost" id="ig-contact" href="https://instagram.com/" target="_blank" rel="noopener" hidden>Instagram</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="wrap">
+  <footer>
+    <span><b>zapys</b> · боти запису + сайти · Харків</span>
+    <span>Демо-проєкти на сайті вигадані й позначені як демо.</span>
+  </footer>
+</div>
+
+<script>
+// Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
+var TELEGRAM = "";
+var INSTAGRAM = "";
+if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
+if (INSTAGRAM) { var ig = document.getElementById("ig-contact"); ig.href = "https://instagram.com/" + INSTAGRAM; ig.hidden = false; }
+</script>
+</body>
+</html>
