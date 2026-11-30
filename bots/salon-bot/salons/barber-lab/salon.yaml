@@ -1,0 +1,59 @@
+# ============================================================
+#  НАЛАШТУВАННЯ САЛОНУ. Міняй тільки текст після двокрапки.
+#  Текст з двокрапкою або емодзі бери в лапки "...".
+#  Відступи (пробіли зліва) важливі, не чіпай їх.
+# ============================================================
+
+name: "Barber Lab"
+emoji: "💈"
+welcome: "Записатися на стрижку чи бороду тут можна за хвилину, без дзвінків."
+address: "Харків, вул. Прикладна, 1"
+phone: "+380 00 000 00 00"
+instagram: "https://instagram.com"
+review_url: "https://maps.google.com"
+timezone: "Europe/Kyiv"
+
+hours:
+  open: "10:00"
+  close: "20:00"
+  days_off: []
+  slot_minutes: 30
+  days_ahead: 7
+
+services:
+  - id: cut
+    name: "Чоловіча стрижка"
+    price: 450
+    minutes: 60
+    repeat: 30
+  - id: beard
+    name: "Оформлення бороди"
+    price: 300
+    minutes: 30
+    repeat: 21
+  - id: combo
+    name: "Стрижка + борода"
+    price: 650
+    minutes: 90
+    repeat: 30
+  - id: kids
+    name: "Дитяча стрижка"
+    price: 350
+    minutes: 45
+
+masters:
+  - id: max
+    name: "Макс"
+    name_gen: "Макса"
+    about: "Топ-барбер, 7 років досвіду. Фейди, кроп, класика. Не любить поспішати 😎"
+    services: all
+  - id: oleg
+    name: "Олег"
+    name_gen: "Олега"
+    about: "4 роки досвіду. Бороди, гоління небезпечною бритвою, текстурні стрижки."
+    services: all
+
+texts:
+  masters_button: "💈 Барбери"
+  any_master: "Будь-який вільний"
+  works_button: "📸 Наші роботи"

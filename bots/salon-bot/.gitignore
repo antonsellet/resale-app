@@ -1,0 +1,4 @@
+salons/*/bookings.db
+bookings.db
+__pycache__/
+.pytest_cache/
