@@ -21,13 +21,15 @@ def init():
                 user_id INTEGER, user_name TEXT, phone TEXT,
                 service TEXT, barber TEXT,
                 start TEXT, duration INTEGER,
-                status TEXT DEFAULT 'active',
-                reminded INTEGER DEFAULT 0
+                status TEXT DEFAULT 'active'
             )"""
         )
+        # колонки, додані в нових версіях (стара база оновиться сама)
         cols = [r[1] for r in c.execute("PRAGMA table_info(bookings)")]
-        if "reminded" not in cols:  # стара база без цієї колонки
-            c.execute("ALTER TABLE bookings ADD COLUMN reminded INTEGER DEFAULT 0")
+        for col in ("reminded", "reminded_day", "review_asked", "rating"):
+            if col not in cols:
+                c.execute(f"ALTER TABLE bookings ADD COLUMN {col} INTEGER DEFAULT 0")
+        c.execute("CREATE TABLE IF NOT EXISTS closed (day TEXT, barber TEXT, PRIMARY KEY (day, barber))")
 
 
 def is_free(barber: str, start: datetime, duration: int) -> bool:
@@ -87,18 +89,68 @@ def cancel_booking(booking_id: int, user_id: int):
         return dict(r)
 
 
-def due_reminders(now: datetime, until: datetime):
-    """Активні записи, що почнуться між now і until, яким ще не нагадували."""
+FLAGS = ("reminded", "reminded_day", "review_asked")
+
+
+def due(flag: str, now: datetime, until: datetime):
+    """Активні записи, що почнуться між now і until, де flag ще не стоїть."""
+    assert flag in FLAGS
     with _conn() as c:
         return [
             dict(r)
             for r in c.execute(
-                "SELECT * FROM bookings WHERE status='active' AND reminded=0 AND start>? AND start<=?",
+                f"SELECT * FROM bookings WHERE status='active' AND {flag}=0 AND start>? AND start<=?",
                 (now.isoformat(timespec="minutes"), until.isoformat(timespec="minutes")),
             )
         ]
 
 
-def mark_reminded(booking_id: int):
+def mark(booking_id: int, flag: str):
+    assert flag in FLAGS
     with _conn() as c:
-        c.execute("UPDATE bookings SET reminded=1 WHERE id=?", (booking_id,))
+        c.execute(f"UPDATE bookings SET {flag}=1 WHERE id=?", (booking_id,))
+
+
+def finished_without_review(before: datetime):
+    """Візити, що закінчились раніше ніж before, а оцінку ще не просили (за останню добу)."""
+    with _conn() as c:
+        rows = c.execute(
+            "SELECT * FROM bookings WHERE status='active' AND review_asked=0 AND start>=?",
+            ((before - timedelta(days=1)).isoformat(timespec="minutes"),),
+        ).fetchall()
+    return [
+        dict(r) for r in rows
+        if datetime.fromisoformat(r["start"]) + timedelta(minutes=r["duration"]) <= before
+    ]
+
+
+def set_rating(booking_id: int, user_id: int, rating: int):
+    with _conn() as c:
+        r = c.execute("SELECT * FROM bookings WHERE id=? AND user_id=?", (booking_id, user_id)).fetchone()
+        if not r:
+            return None
+        c.execute("UPDATE bookings SET rating=? WHERE id=?", (rating, booking_id))
+        return dict(r)
+
+
+def is_closed(day: date, barber: str) -> bool:
+    with _conn() as c:
+        return c.execute(
+            "SELECT 1 FROM closed WHERE day=? AND barber IN ('*', ?)", (day.isoformat(), barber)
+        ).fetchone() is not None
+
+
+def close_day(day: date, barber: str):
+    with _conn() as c:
+        c.execute("INSERT OR IGNORE INTO closed (day, barber) VALUES (?, ?)", (day.isoformat(), barber))
+
+
+def open_day(day: date, barber: str):
+    with _conn() as c:
+        c.execute("DELETE FROM closed WHERE day=? AND barber=?", (day.isoformat(), barber))
+
+
+def closed_days(since: date):
+    with _conn() as c:
+        return [dict(r) for r in c.execute(
+            "SELECT * FROM closed WHERE day>=? ORDER BY day", (since.isoformat(),))]

@@ -58,7 +58,10 @@ BARBER_INFO = {
 }
 PHOTOS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos")
 
-REMIND_BEFORE_MIN = 120  # нагадування клієнту за 2 години
+REMIND_BEFORE_MIN = 120      # нагадування клієнту за 2 години
+REMIND_DAY_BEFORE_MIN = 24 * 60  # і за добу
+REVIEW_AFTER_MIN = 120       # через скільки після візиту просити оцінку
+REVIEW_URL = "https://maps.google.com"  # посилання на відгуки в Google Maps клієнта
 
 WORK_START = 10  # з 10:00
 WORK_END = 20    # до 20:00
@@ -69,6 +72,10 @@ WEEKDAY_UA = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"]
 # -----------------------------------------------------------------
 
 router = Router()
+
+
+class Feedback(StatesGroup):
+    text = State()
 
 
 class Booking(StatesGroup):
@@ -101,6 +108,7 @@ def free_slots(day: date, service_key: str, barber_key: str, now: datetime | Non
     now = now or datetime.now()
     duration = SERVICES[service_key][2]
     barbers = [b for b in BARBERS if b != "any"] if barber_key == "any" else [barber_key]
+    barbers = [b for b in barbers if not db.is_closed(day, b)]
     result = []
     t = datetime.combine(day, datetime.min.time()).replace(hour=WORK_START)
     end_of_day = t.replace(hour=WORK_END)
@@ -307,8 +315,11 @@ async def confirm_yes(cb: CallbackQuery, state: FSMContext, bot: Bot):
         start=start_dt,
         duration=duration,
     )
-    if start_dt - datetime.now() <= timedelta(minutes=REMIND_BEFORE_MIN):
-        db.mark_reminded(booking_id)  # запис "на зараз", нагадувати нема сенсу
+    left = start_dt - datetime.now()
+    if left <= timedelta(minutes=REMIND_DAY_BEFORE_MIN):
+        db.mark(booking_id, "reminded_day")  # до запису менше доби, "добове" нагадування не потрібне
+    if left <= timedelta(minutes=REMIND_BEFORE_MIN):
+        db.mark(booking_id, "reminded")
     await state.clear()
     await cb.message.edit_text(
         f"🎉 Готово! Чекаємо тебе {start_dt:%d.%m} о {start_dt:%H:%M}.\n📍 {ADDRESS}"
@@ -365,18 +376,8 @@ async def notify_admin(bot: Bot, text: str):
 
 @router.message(Command("today"))
 async def admin_today(message: Message):
-    if str(message.from_user.id) != os.getenv("ADMIN_ID"):
-        return
-    items = db.day_bookings(date.today())
-    if not items:
-        await message.answer("Сьогодні записів немає.")
-        return
-    lines = [
-        f"{datetime.fromisoformat(b['start']):%H:%M} · {BARBERS[b['barber']]} · "
-        f"{SERVICES[b['service']][0]} · {b['user_name']} {b['phone']}"
-        for b in items
-    ]
-    await message.answer("<b>Записи на сьогодні:</b>\n\n" + "\n".join(lines))
+    if is_admin(message.from_user.id):
+        await message.answer(bookings_text(date.today()))
 
 
 @router.message(Command("myid"))
@@ -384,29 +385,171 @@ async def my_id(message: Message):
     await message.answer(f"Твій Telegram ID: <code>{message.from_user.id}</code>")
 
 
-# ---------- Нагадування ----------
+# ---------- Нагадування та відгуки ----------
 
-async def reminder_loop(bot: Bot):
-    """Раз на хвилину шукає записи, до яких лишилось <= 2 год, і нагадує клієнту."""
+def cancel_kb(booking_id):
+    return kb([[("❌ Скасувати запис", f"del:{booking_id}")]])
+
+
+async def send_safe(bot: Bot, chat_id: int, text: str, **kw):
+    try:
+        await bot.send_message(chat_id, text, **kw)
+    except Exception as e:  # клієнт заблокував бота тощо
+        logging.warning("Не вдалося надіслати %s: %s", chat_id, e)
+
+
+async def check_events(bot: Bot, now: datetime):
+    """Нагадування за добу, за 2 години і прохання оцінити візит."""
+    for b in db.due("reminded_day", now, now + timedelta(minutes=REMIND_DAY_BEFORE_MIN)):
+        start_dt = datetime.fromisoformat(b["start"])
+        await send_safe(
+            bot, b["user_id"],
+            f"📅 Нагадуємо: завтра о <b>{start_dt:%H:%M}</b> у тебе "
+            f"{SERVICES[b['service']][0].lower()} у майстра {BARBERS[b['barber']]}а.\n"
+            f"Плани змінились? Скасуй запис кнопкою нижче.",
+            reply_markup=cancel_kb(b["id"]),
+        )
+        db.mark(b["id"], "reminded_day")
+
+    for b in db.due("reminded", now, now + timedelta(minutes=REMIND_BEFORE_MIN)):
+        start_dt = datetime.fromisoformat(b["start"])
+        await send_safe(
+            bot, b["user_id"],
+            f"⏰ Вже скоро! Сьогодні о <b>{start_dt:%H:%M}</b> у тебе "
+            f"{SERVICES[b['service']][0].lower()} у майстра {BARBERS[b['barber']]}а.\n"
+            f"📍 {ADDRESS}\n\nНе встигаєш? Скасуй, щоб віконце забрав хтось інший 🙏",
+            reply_markup=cancel_kb(b["id"]),
+        )
+        db.mark(b["id"], "reminded")
+
+    for b in db.finished_without_review(now - timedelta(minutes=REVIEW_AFTER_MIN)):
+        stars = [(f"{'⭐' * n}", f"rate:{b['id']}:{n}") for n in range(1, 6)]
+        await send_safe(
+            bot, b["user_id"],
+            f"Привіт! Як тобі візит до {BARBERS[b['barber']]}а? Оціни, будь ласка 🙏",
+            reply_markup=kb([stars[:3], stars[3:]]),
+        )
+        db.mark(b["id"], "review_asked")
+
+
+async def events_loop(bot: Bot):
     while True:
         try:
-            now = datetime.now()
-            for b in db.due_reminders(now, now + timedelta(minutes=REMIND_BEFORE_MIN)):
-                start_dt = datetime.fromisoformat(b["start"])
-                try:
-                    await bot.send_message(
-                        b["user_id"],
-                        f"⏰ Нагадуємо: сьогодні о <b>{start_dt:%H:%M}</b> у тебе "
-                        f"{SERVICES[b['service']][0].lower()} у майстра {BARBERS[b['barber']]}а.\n"
-                        f"📍 {ADDRESS}\n\nНе встигаєш? Скасуй запис, щоб віконце забрав хтось інший 🙏",
-                        reply_markup=kb([[("❌ Скасувати запис", f"del:{b['id']}")]]),
-                    )
-                except Exception as e:
-                    logging.warning("Не вдалося нагадати #%s: %s", b["id"], e)
-                db.mark_reminded(b["id"])
+            await check_events(bot, datetime.now())
         except Exception:
             logging.exception("Помилка в нагадуваннях")
         await asyncio.sleep(60)
+
+
+@router.callback_query(F.data.startswith("rate:"))
+async def rate(cb: CallbackQuery, state: FSMContext, bot: Bot):
+    _, booking_id, n = cb.data.split(":")
+    b = db.set_rating(int(booking_id), cb.from_user.id, int(n))
+    if not b:
+        await cb.answer()
+        return
+    stars = "⭐" * int(n)
+    if int(n) >= 4:
+        await cb.message.edit_text(
+            f"{stars}\nДякуємо! Будемо раді відгуку в Google, це дуже допомагає нам 💛",
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="✍️ Залишити відгук", url=REVIEW_URL)]]
+            ),
+        )
+    else:
+        await state.set_state(Feedback.text)
+        await state.update_data(booking_id=b["id"])
+        await cb.message.edit_text(f"{stars}\nШкода 😔 Напиши, що було не так, і власник обов'язково це прочитає.")
+    await cb.answer()
+    await notify_admin(bot, f"{stars} Оцінка від {b['user_name']} ({BARBERS[b['barber']]})")
+
+
+@router.message(Feedback.text)
+async def feedback_text(message: Message, state: FSMContext, bot: Bot):
+    await state.clear()
+    await message.answer("Дякуємо, передали власнику 🙏", reply_markup=MAIN_KB)
+    await notify_admin(bot, f"💬 Скарга від {message.from_user.full_name}:\n{message.text}")
+
+
+# ---------- Адмінка: закрити/відкрити день ----------
+
+def is_admin(user_id: int) -> bool:
+    return str(user_id) == os.getenv("ADMIN_ID")
+
+
+def day_label(d: date) -> str:
+    return f"{WEEKDAY_UA[d.weekday()]} {d:%d.%m}"
+
+
+def bookings_text(day: date) -> str:
+    items = db.day_bookings(day)
+    if not items:
+        return f"На {day:%d.%m} записів немає."
+    lines = [
+        f"{datetime.fromisoformat(b['start']):%H:%M} · {BARBERS[b['barber']]} · "
+        f"{SERVICES[b['service']][0]} · {b['user_name']} {b['phone']}"
+        for b in items
+    ]
+    return f"<b>Записи на {day:%d.%m}:</b>\n\n" + "\n".join(lines)
+
+
+ADMIN_KB = kb([
+    [("📅 Сьогодні", "adm:today"), ("📅 Завтра", "adm:tomorrow")],
+    [("🚫 Закрити день", "adm:close"), ("✅ Відкрити день", "adm:open")],
+])
+
+
+@router.message(Command("admin"))
+async def admin_menu(message: Message):
+    if not is_admin(message.from_user.id):
+        return
+    await message.answer("<b>Адмінка</b> 🛠", reply_markup=ADMIN_KB)
+
+
+@router.callback_query(F.data.startswith("adm:"))
+async def admin_actions(cb: CallbackQuery):
+    if not is_admin(cb.from_user.id):
+        await cb.answer()
+        return
+    parts = cb.data.split(":")
+    action = parts[1]
+    today = date.today()
+    if action in ("today", "tomorrow"):
+        d = today if action == "today" else today + timedelta(days=1)
+        await cb.message.answer(bookings_text(d))
+    elif action == "close":
+        days = [(day_label(today + timedelta(days=i)), f"adm:closeday:{(today + timedelta(days=i)).isoformat()}")
+                for i in range(14)]
+        await cb.message.answer("Який день закрити?", reply_markup=kb([days[i:i + 3] for i in range(0, 14, 3)]))
+    elif action == "closeday":
+        d = parts[2]
+        rows = [[("Весь барбершоп", f"adm:closeit:{d}:*")]] + [
+            [(f"Тільки {name}", f"adm:closeit:{d}:{k}")] for k, name in BARBERS.items() if k != "any"
+        ]
+        await cb.message.edit_text(f"Закрити {date.fromisoformat(d):%d.%m} для кого?", reply_markup=kb(rows))
+    elif action == "closeit":
+        d, who = date.fromisoformat(parts[2]), parts[3]
+        db.close_day(d, who)
+        busy = [b for b in db.day_bookings(d) if who == "*" or b["barber"] == who]
+        msg = f"🚫 {day_label(d)} закрито ({'весь барбершоп' if who == '*' else BARBERS[who]}). Нові записи на цей день неможливі."
+        if busy:
+            msg += f"\n\n⚠️ Вже є записи ({len(busy)}), зв'яжись з клієнтами:\n" + "\n".join(
+                f"{datetime.fromisoformat(b['start']):%H:%M} {b['user_name']} {b['phone']}" for b in busy
+            )
+        await cb.message.edit_text(msg)
+    elif action == "open":
+        closed = db.closed_days(today)
+        if not closed:
+            await cb.message.answer("Закритих днів немає.")
+        else:
+            rows = [[(f"{day_label(date.fromisoformat(c['day']))} · "
+                      f"{'всі' if c['barber'] == '*' else BARBERS[c['barber']]}",
+                      f"adm:openit:{c['day']}:{c['barber']}")] for c in closed]
+            await cb.message.answer("Який день відкрити?", reply_markup=kb(rows))
+    elif action == "openit":
+        db.open_day(date.fromisoformat(parts[2]), parts[3])
+        await cb.message.edit_text(f"✅ {day_label(date.fromisoformat(parts[2]))} знову відкрито для запису.")
+    await cb.answer()
 
 
 async def main():
@@ -420,7 +563,7 @@ async def main():
     bot = Bot(token, default=DefaultBotProperties(parse_mode="HTML"))
     dp = Dispatcher()
     dp.include_router(router)
-    asyncio.create_task(reminder_loop(bot))
+    asyncio.create_task(events_loop(bot))
     await dp.start_polling(bot)
 
 
