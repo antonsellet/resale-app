@@ -13,6 +13,7 @@
 import asyncio
 import logging
 import os
+from urllib.parse import urlparse
 from datetime import date, datetime, timedelta
 
 from aiogram import Bot, Dispatcher, F, Router
@@ -564,7 +565,36 @@ async def main():
     dp = Dispatcher()
     dp.include_router(router)
     asyncio.create_task(events_loop(bot))
-    await dp.start_polling(bot)
+    if os.getenv("PORT"):
+        await run_webhook(bot, dp)
+    else:
+        await dp.start_polling(bot)
+
+
+async def run_webhook(bot: Bot, dp: Dispatcher):
+    """Режим для хостингу (alwaysdata «User program»): Telegram сам шле оновлення на наш адрес."""
+    import hashlib
+
+    from aiohttp import web
+    from aiogram.webhook.aiohttp_server import SimpleRequestHandler
+
+    base = os.environ["WEBHOOK_URL"].rstrip("/")  # напр. https://antonbots.alwaysdata.net/barber
+    secret = hashlib.sha256(bot.token.encode()).hexdigest()[:32]
+    path = urlparse(base).path.rstrip("/") + "/tg"
+    app = web.Application()
+    SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=path)
+
+    async def ping(_):
+        return web.Response(text="ok")
+
+    app.router.add_get(urlparse(base).path.rstrip("/") + "/ping", ping)
+    app.router.add_get("/", ping)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, os.getenv("IP", "::"), int(os.environ["PORT"])).start()
+    await bot.set_webhook(base + "/tg", secret_token=secret, drop_pending_updates=False)
+    logging.info("Webhook запущено")
+    await asyncio.Event().wait()
 
 
 if __name__ == "__main__":
