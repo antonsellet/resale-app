@@ -39,6 +39,10 @@ section{padding:72px 0}
 .btn-blue{background:var(--blue);color:#fff}
 
 /* hero */
+.promo{display:block;background:var(--peach);color:var(--navy);text-decoration:none;text-align:center;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.4}
+.promo b{font-family:var(--display);font-weight:800;margin-right:6px}
+.promo u{text-underline-offset:3px;white-space:nowrap}
+.promo .left{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:2px 10px;margin-left:8px;font-size:13px}
 .hero{background:var(--blue);color:#fff;padding:28px 0 88px;overflow:hidden}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;text-decoration:none;color:#fff}
@@ -113,6 +117,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 </head>
 <body>
 
+<a class="promo" href="#prices">🎁 <b>Перші 5 салонів — безкоштовно.</b> Бот + перші місяці підтримки за 0 грн, лише за відгук. <u>Детальніше →</u><span class="left" id="spots-left" hidden></span></a>
 <header class="hero">
   <div class="wrap">
     <nav class="nav">
@@ -235,7 +240,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
     <div class="free">
       <div style="font-size:34px">🎁</div>
       <div>
-        <strong>Перші 3 салони — безкоштовно</strong>
+        <strong>Перші 5 салонів — безкоштовно</strong>
         <p>Зробимо бота і запустимо за 0 грн. Від вас лише чесний відгук і дозвіл показати ваш салон як приклад.</p>
       </div>
     </div>
@@ -258,7 +263,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 <section style="padding-top:0">
   <div class="wrap">
     <h2>Питання</h2>
-    <details><summary>Це не розвод? Чому перші безкоштовно?</summary><p>Ми молода харківська студія і нам потрібні перші реальні кейси. Тому перші 3 салони отримують бота за відгук. Ви нічого не платите наперед і можете спробувати демо до будь-яких домовленостей.</p></details>
+    <details><summary>Це не розвод? Чому перші безкоштовно?</summary><p>Ми молода харківська студія і нам потрібні перші реальні кейси. Тому перші 5 салонів отримують бота за відгук. Ви нічого не платите наперед і можете спробувати демо до будь-яких домовленостей.</p></details>
     <details><summary>Мої клієнти не розберуться</summary><p>Бот працює кнопками: послуга, майстер, час. Без введення тексту. Якщо людина вміє писати в Telegram, вона запишеться.</p></details>
     <details><summary>А якщо світло вимкнуть?</summary><p>Бот працює на сервері в дата-центрі, а не на вашому телефоні. Відключення в салоні на нього не впливають.</p></details>
     <details><summary>Можна змінювати ціни і графік?</summary><p>Так. Пишете нам, і ми оновлюємо протягом дня. Закрити окремий день можна самостійно прямо в боті.</p></details>
@@ -289,6 +294,9 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 
 <script>
 // Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
+// Скільки безкоштовних місць лишилось (порожньо = не показувати)
+var SPOTS_LEFT = "";
+if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.textContent = "Залишилось місць: " + SPOTS_LEFT; sl.hidden = false; }
 var TELEGRAM = "";
 var INSTAGRAM = "";
 if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
