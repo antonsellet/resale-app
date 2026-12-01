@@ -42,7 +42,9 @@ section{padding:72px 0}
 .promo{display:block;background:var(--peach);color:var(--navy);text-decoration:none;text-align:center;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.4}
 .promo b{font-family:var(--display);font-weight:800;margin-right:6px}
 .promo u{text-underline-offset:3px;white-space:nowrap}
-.promo .left{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:2px 10px;margin-left:8px;font-size:13px}
+.spots{margin:18px 0 0;font-size:14px;opacity:.85;display:flex;align-items:center;gap:8px}
+.spots i{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 0 rgba(124,255,178,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(124,255,178,0)}100%{box-shadow:0 0 0 0 rgba(124,255,178,0)}}
 .hero{background:var(--blue);color:#fff;padding:28px 0 88px;overflow:hidden}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;text-decoration:none;color:#fff}
@@ -117,7 +119,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 </head>
 <body>
 
-<a class="promo" href="#prices">🎁 <b>Перші 5 салонів — безкоштовно.</b> Бот + перші місяці підтримки за 0 грн, лише за відгук. <u>Детальніше →</u><span class="left" id="spots-left" hidden></span></a>
+<a class="promo" href="#prices">🎁 <b>Перші 5 салонів — безкоштовно.</b> Бот + перші місяці підтримки за 0 грн, лише за відгук. <u>Детальніше →</u></a>
 <header class="hero">
   <div class="wrap">
     <nav class="nav">
@@ -133,6 +135,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
       <a class="btn btn-peach" href="https://t.me/barberlab_kh_demo_bot" target="_blank" rel="noopener">Спробувати демо-бота →</a>
       <a class="btn btn-ghost" href="#contact">Хочу такого для салону</a>
     </div>
+    <p class="spots" id="spots-left" hidden><i></i><span></span></p>
   </div>
 </header>
 
@@ -296,7 +299,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 // Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
 // Скільки безкоштовних місць лишилось (порожньо = не показувати)
 var SPOTS_LEFT = "2";
-if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.textContent = "Залишилось " + SPOTS_LEFT + " місця з 5"; sl.hidden = false; }
+if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.querySelector("span").textContent = "Зараз вільно " + SPOTS_LEFT + " з 5 безкоштовних місць"; sl.hidden = false; }
 var TELEGRAM = "";
 var INSTAGRAM = "";
 if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
