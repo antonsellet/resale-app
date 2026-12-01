@@ -42,8 +42,9 @@ section{padding:72px 0}
 .promo{display:block;background:var(--peach);color:var(--navy);text-decoration:none;text-align:center;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.4}
 .promo b{font-family:var(--display);font-weight:800;margin-right:6px}
 .promo u{text-underline-offset:3px;white-space:nowrap}
-.spots{margin:18px 0 0;font-size:14px;opacity:.85;display:flex;align-items:center;gap:8px}
-.spots i{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 0 rgba(124,255,178,.6);animation:pulse 2s infinite}
+.spots{margin:22px 0 0;display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;font-weight:700;font-size:17px;padding:10px 18px 10px 14px;border-radius:999px}
+.spots[hidden]{display:none}
+.spots i{flex:none;width:10px;height:10px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 0 rgba(124,255,178,.6);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(124,255,178,0)}100%{box-shadow:0 0 0 0 rgba(124,255,178,0)}}
 .hero{background:var(--blue);color:#fff;padding:28px 0 88px;overflow:hidden}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
