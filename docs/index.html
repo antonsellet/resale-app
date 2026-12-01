@@ -42,10 +42,12 @@ section{padding:72px 0}
 .promo{display:block;background:var(--peach);color:var(--navy);text-decoration:none;text-align:center;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.4}
 .promo b{font-family:var(--display);font-weight:800;margin-right:6px}
 .promo u{text-underline-offset:3px;white-space:nowrap}
-.spots{margin:22px 0 0;display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;font-weight:700;font-size:17px;padding:10px 18px 10px 14px;border-radius:999px}
+.spots{margin:22px 0 0;display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--navy);font-weight:800;font-size:20px;padding:12px 22px 12px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(18,22,56,.25)}
+.spots b{color:var(--blue);font-size:24px;font-family:var(--display)}
+@media (max-width:480px){.spots{font-size:16px;padding:11px 16px 11px 14px;gap:8px}.spots b{font-size:19px}}
 .spots[hidden]{display:none}
-.spots i{flex:none;width:10px;height:10px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 0 rgba(124,255,178,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(124,255,178,0)}100%{box-shadow:0 0 0 0 rgba(124,255,178,0)}}
+.spots i{flex:none;width:12px;height:12px;border-radius:50%;background:#16C46A;box-shadow:0 0 0 0 rgba(22,196,106,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(22,196,106,0)}100%{box-shadow:0 0 0 0 rgba(22,196,106,0)}}
 .hero{background:var(--blue);color:#fff;padding:28px 0 88px;overflow:hidden}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:24px;text-decoration:none;color:#fff}
@@ -300,7 +302,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 // Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
 // Скільки безкоштовних місць лишилось (порожньо = не показувати)
 var SPOTS_LEFT = "2";
-if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.querySelector("span").textContent = "Зараз вільно " + SPOTS_LEFT + " з 5 безкоштовних місць"; sl.hidden = false; }
+if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.querySelector("span").innerHTML = "Вільно <b>" + SPOTS_LEFT + " з 5</b> безкоштовних місць"; sl.hidden = false; }
 var TELEGRAM = "";
 var INSTAGRAM = "";
 if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
