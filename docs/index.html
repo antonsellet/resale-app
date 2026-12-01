@@ -295,8 +295,8 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 <script>
 // Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
 // Скільки безкоштовних місць лишилось (порожньо = не показувати)
-var SPOTS_LEFT = "";
-if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.textContent = "Залишилось місць: " + SPOTS_LEFT; sl.hidden = false; }
+var SPOTS_LEFT = "2";
+if (SPOTS_LEFT) { var sl = document.getElementById("spots-left"); sl.textContent = "Залишилось " + SPOTS_LEFT + " місця з 5"; sl.hidden = false; }
 var TELEGRAM = "";
 var INSTAGRAM = "";
 if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
