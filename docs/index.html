@@ -58,6 +58,11 @@ section{padding:72px 0}
 .card h3{font-size:19px;margin-bottom:8px}
 .card p{margin:0;color:var(--muted)}
 
+/* video demos */
+.vids{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:720px}
+.vid{margin:0;display:flex;flex-direction:column;gap:10px}
+.vid video{width:100%;aspect-ratio:9/16;border-radius:28px;background:#121638;border:6px solid #121638;box-shadow:0 18px 50px rgba(18,22,56,.25);display:block;object-fit:cover}
+.vid figcaption{font-weight:700;color:var(--muted);font-size:15px;text-align:center}
 /* demo */
 .demo{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .demo .card{display:flex;flex-direction:column;gap:14px}
@@ -138,6 +143,17 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
       <div class="card"><div class="ic">📋</div><h3>Панель для вас</h3><p>Записи на день прямо в Telegram, закрити день одним натиском, відгуки клієнтів.</p></div>
       <div class="card"><div class="ic">🌐</div><h3>Сайт-візитка</h3><p>Красива сторінка салону з цінами, роботами і кнопкою запису. Для Інсти і Google Maps.</p></div>
       <div class="card"><div class="ic">📱</div><h3>Нічого не встановлювати</h3><p>Telegram і так є в кожного клієнта. Без додатків, без реєстрацій.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="video" style="padding-top:0">
+  <div class="wrap">
+    <h2>Як це бачить клієнт</h2>
+    <p class="lead">Запис займає 15 секунд: послуга, майстер, час, підтвердження. А нагадування бот надсилає сам.</p>
+    <div class="vids">
+      <figure class="vid"><video src="video/barber-demo.mp4" poster="video/barber-poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Барбершоп · Barber Lab</figcaption></figure>
+      <figure class="vid"><video src="video/nail-demo.mp4" poster="video/nail-poster.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Манікюр · Nail Room</figcaption></figure>
     </div>
   </div>
 </section>
