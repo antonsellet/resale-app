@@ -21,6 +21,8 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler
 
+from fsm_store import SQLiteStorage
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOTS = [  # (папка, путь на сайте, переменная с токеном)
     ("beauty-bot", "/nail", "BOT_TOKEN"),
@@ -62,7 +64,7 @@ async def main():
         mod = load_bot_module(folder)
         mod.db.init()
         bot = Bot(token, default=DefaultBotProperties(parse_mode="HTML"))
-        dp = Dispatcher()
+        dp = Dispatcher(storage=SQLiteStorage(os.path.join(HERE, folder, "fsm.db")))
         dp.include_router(mod.router)
         secret = hashlib.sha256(token.encode()).hexdigest()[:32]
         SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(app, path=prefix + "/tg")

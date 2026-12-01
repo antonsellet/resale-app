@@ -660,6 +660,12 @@ async def admin_actions(cb: CallbackQuery):
     await cb.answer()
 
 
+@router.callback_query()
+async def stale_button(cb: CallbackQuery):
+    """Кнопка зі старого повідомлення (крок запису загубився) — не мовчимо."""
+    await cb.answer("Цей запис застарів. Натисніть «Записатися» в меню ще раз 🙏", show_alert=True)
+
+
 async def main():
     from aiogram.client.default import DefaultBotProperties
 
