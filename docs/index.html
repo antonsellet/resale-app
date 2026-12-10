@@ -27,7 +27,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:hidden;overflow-x:clip}
+body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img,video{max-width:100%}
 .wrap{max-width:1160px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
@@ -98,17 +100,75 @@ section{padding:clamp(72px,10vw,120px) 0}
   box-shadow:0 0 0 2px rgba(255,255,255,.12),0 40px 80px -20px rgba(8,10,40,.7),inset 0 0 0 2px #262B5C}
 .phone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:70px;height:20px;border-radius:20px;background:#0A0D27;z-index:2}
 .phone video,.phone img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:36px;display:block;background:#121638}
-.hero .phone{transform:rotate(3deg);animation:float 7s ease-in-out infinite}
+.hero .phone{transform:rotate(2deg)}
 @keyframes float{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-12px)}}
 .toast{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;background:#fff;color:var(--navy);padding:12px 16px 12px 12px;border-radius:18px;box-shadow:0 20px 40px -12px rgba(8,10,40,.5);font-size:14px;line-height:1.3;max-width:240px}
 .toast b{display:block;font-size:14.5px}
 .toast small{color:var(--muted);font-size:13px}
 .toast .ti{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface-2,#EEF0FF);color:var(--blue)}
 .toast .ti svg{width:22px;height:22px}
-.toast.t1{left:-6%;top:18%;animation:float2 6s ease-in-out infinite}
-.toast.t2{right:-4%;bottom:16%;animation:float2 6s ease-in-out -3s infinite}
+.toast.t1{left:-10%;top:30%}
+.toast.t2{right:-8%;bottom:22%}
 .toast.t2 .ti{background:#E5F9EE;color:#0F9F55}
 @keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* interactive chat phone */
+.tg{width:min(320px,86vw);padding:10px}
+.tg-screen{border-radius:36px;overflow:hidden;background:#17212B;display:flex;flex-direction:column;height:560px;font-size:14px;color:#fff}
+.tg-head{display:flex;align-items:center;gap:10px;padding:40px 16px 12px;background:#232E3C}
+.tg-head .av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--peach),#FF6F91);font-size:18px}
+.tg-head b{display:block;font-size:15px;line-height:1.2}
+.tg-head small{color:#7FA6CF;font-size:12.5px}
+.tg-body{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;
+  background:#0E1621 radial-gradient(circle at 20% 20%,rgba(52,71,245,.18),transparent 50%)}
+.msg{max-width:84%;padding:8px 12px;border-radius:16px;line-height:1.4;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+.msg.bot{background:#182533;align-self:flex-start;border-bottom-left-radius:5px}
+.msg.me{background:#2B5278;align-self:flex-end;border-bottom-right-radius:5px}
+.msg.typing{display:flex;gap:4px;padding:12px 14px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:#7FA6CF;animation:blink 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.tg-kb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#17212B;min-height:58px}
+.tg-kb button,.tg-kb a{font:600 13.5px/1.2 var(--body);color:#fff;background:#2B5278;border:0;border-radius:10px;padding:11px 8px;cursor:pointer;text-align:center;text-decoration:none;transition:background .15s,transform .1s;animation:pop .3s both}
+.tg-kb button:hover{background:#3A6A99}
+.tg-kb button:active{transform:scale(.96)}
+.tg-kb .wide{grid-column:1/-1}
+.tg-kb .go{background:var(--peach);color:var(--navy)}
+.tg-kb button.auto{background:#3A6A99;box-shadow:0 0 0 2px var(--peach)}
+.hint{position:absolute;z-index:4;top:-6px;right:2%;background:var(--peach);color:var(--navy);font-weight:800;font-size:14px;padding:9px 14px;border-radius:14px;transform:rotate(6deg);box-shadow:0 12px 24px -8px rgba(8,10,40,.5)}
+.hint::after{content:"";position:absolute;left:24px;bottom:-7px;width:14px;height:14px;background:var(--peach);transform:rotate(45deg);border-radius:2px}
+.toast{opacity:0;transform:translateY(10px) scale(.95);transition:opacity .4s,transform .4s cubic-bezier(.2,.9,.3,1.3)}
+.toast.show{opacity:1;transform:none}
+
+/* marquee */
+.marquee{overflow:hidden;background:var(--navy);color:#fff;transform:rotate(-1.6deg);margin:64px -20px 0;padding:18px 0;box-shadow:0 20px 40px -20px rgba(14,18,53,.5)}
+.marquee .row{display:flex;gap:36px;width:max-content;animation:mq 32s linear infinite;font-family:var(--display);font-weight:700;font-size:clamp(18px,2.4vw,26px);white-space:nowrap}
+.marquee .row span::after{content:"✦";color:var(--peach);margin-left:36px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.calc .in,.calc .out{border-radius:var(--r);padding:clamp(26px,4vw,40px)}
+.calc .in{background:var(--surface);border:1px solid var(--line);display:grid;gap:30px;align-content:center}
+.calc label{display:block;font-weight:700;font-size:17px}
+.calc label output{float:right;font-family:var(--display);color:var(--blue);font-size:22px}
+.calc input[type=range]{width:100%;margin-top:14px;-webkit-appearance:none;appearance:none;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blue) var(--p,40%),var(--surface-2) var(--p,40%));outline:none}
+.calc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:6px solid var(--blue);box-shadow:0 4px 12px rgba(52,71,245,.4);cursor:grab}
+.calc input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:6px solid var(--blue);cursor:grab}
+.calc .out{background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
+.calc .out::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 100% 0%,rgba(255,156,116,.35),transparent 70%)}
+.calc .out small{color:#B9BEE8;font-weight:600;font-size:16px}
+.calc .big-num{font-family:var(--display);font-weight:800;font-size:clamp(40px,6vw,64px);letter-spacing:-.03em;color:var(--peach);margin:6px 0 18px;line-height:1}
+.calc .out p{margin:0 0 24px;color:#D6D9F7}
+.calc .out p b{color:#fff}
+.calc .out .btn{align-self:flex-start}
+
+/* mobile sticky cta */
+.dock{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;display:none;gap:8px;padding:8px;border-radius:999px;background:rgba(14,18,53,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 40px -10px rgba(8,10,40,.6);transform:translateY(140%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.dock.show{transform:none;visibility:visible}
+.dock .btn{flex:1;padding:13px 10px;font-size:15px}
+@media (max-width:640px){.dock{display:flex}footer{padding-bottom:100px}}
 
 /* stats strip */
 .stats{position:relative;z-index:2;margin-top:-56px}
@@ -219,7 +279,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
 /* reveal */
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero .phone,.toast,.spots i{animation:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.hero .phone,.toast,.spots i,.marquee .row{animation:none}}
 
 /* responsive */
 @media (max-width:980px){
@@ -252,8 +312,12 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
   .phones .phone::before{width:54px;height:16px;top:13px}
   .toast{font-size:13px;padding:10px 12px 10px 10px;max-width:200px}
   .toast .ti{width:34px;height:34px}
-  .toast.t1{left:0;top:10%}
-  .toast.t2{right:0;bottom:10%}
+  .toast.t1{left:-2%;top:26%}
+  .toast.t2{right:-2%;bottom:24%}
+  .tg-screen{height:470px}
+  .stage{padding-top:30px}
+  .calc{grid-template-columns:1fr}
+  .hint{right:0;font-size:13px}
   .spots{font-size:16px}
   .spots b{font-size:18px}
   .card,.price{padding:26px}
@@ -284,7 +348,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
     <div class="reveal">
       <div class="chip"><span>ХАРКІВ</span>Студія ботів і сайтів для салонів</div>
       <h1><i class="nw">Онлайн-запис</i> <span>для салонів</span> у Telegram</h1>
-      <p class="sub">Бот приймає записи 24/7 і сам нагадує клієнтам про візит. Без дзвінків, зошитів і «ой, я забула».</p>
+      <p class="sub">Клієнт записується сам за 15 секунд, а бот нагадує йому про візит. Без дзвінків, зошитів і «ой, я забула».</p>
       <ul class="tags">
         <li>✂️ Барбершопи</li><li>💅 Манікюр</li><li>✨ Брови і вії</li><li>💆 Масаж</li>
       </ul>
@@ -295,8 +359,13 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
       <p class="spots" id="spots-left" hidden><i></i><span></span></p>
     </div>
     <div class="stage reveal">
-      <div class="phone"><video src="video/barber-demo.mp4" poster="video/barber-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Демо: запис у Telegram-боті барбершопу"></video></div>
-      <div class="toast t1"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg></span><div><b>Новий запис</b><small>Стрижка · завтра 14:00</small></div></div>
+      <div class="hint">👆 Натисніть, це працює</div>
+      <div class="phone tg"><div class="tg-screen">
+        <div class="tg-head"><span class="av">✂️</span><div><b>Barber Lab · запис</b><small>бот</small></div></div>
+        <div class="tg-body" id="tg-body" aria-live="polite"></div>
+        <div class="tg-kb" id="tg-kb"></div>
+      </div></div>
+      <div class="toast t1"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg></span><div><b>Новий запис!</b><small id="toast-info">Стрижка · завтра 14:00</small></div></div>
       <div class="toast t2"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><div><b>Нагадування надіслано</b><small>за 2 години до візиту</small></div></div>
     </div>
   </header>
@@ -310,6 +379,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
     <div class="stat"><b>0 ₴</b><span>для перших 5 салонів</span></div>
   </div>
 </div>
+<div class="marquee" aria-hidden="true"><div class="row"><span>Запис 24/7</span><span>Барбершопи</span><span>Нагадування</span><span>Манікюр</span><span>Брови і вії</span><span>Без дзвінків</span><span>Масаж</span><span>Сайт-візитка</span><span>Запис 24/7</span><span>Барбершопи</span><span>Нагадування</span><span>Манікюр</span><span>Брови і вії</span><span>Без дзвінків</span><span>Масаж</span><span>Сайт-візитка</span></div></div>
 
 <main>
 <section id="features">
@@ -326,6 +396,28 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
       <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>Панель для вас</h3><p>Записи на день прямо в Telegram, закрити день одним натиском, відгуки клієнтів.</p></div>
       <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Сайт-візитка</h3><p>Красива сторінка салону з цінами, роботами і кнопкою запису. Для Інсти і Google Maps.</p></div>
       <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>Нічого не встановлювати</h3><p>Telegram і так є в кожного клієнта. Без додатків, без реєстрацій.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="calc" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Калькулятор</div>
+      <h2>Скільки коштують <em>неявки?</em></h2>
+      <p class="lead">Посуньте повзунки і подивіться, скільки салон втрачає, коли клієнти забувають про запис.</p>
+    </div>
+    <div class="calc reveal">
+      <div class="in">
+        <label>Неявок на тиждень <output id="o-n">4</output><input type="range" id="c-n" min="1" max="15" value="4"></label>
+        <label>Середній чек, грн <output id="o-c">500</output><input type="range" id="c-c" min="200" max="2000" step="50" value="500"></label>
+      </div>
+      <div class="out">
+        <small>Ви втрачаєте приблизно</small>
+        <div class="big-num"><span id="o-loss">8 600</span> ₴/міс</div>
+        <p>Якщо нагадування повернуть хоча б третину клієнтів, це <b>≈ <span id="o-save">2 900</span> ₴ щомісяця</b>. Абонплата за бота: 300 ₴.</p>
+        <a class="btn btn-peach" href="#contact">Хочу менше неявок</a>
+      </div>
     </div>
   </div>
 </section>
@@ -501,6 +593,11 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;display:flex;justif
   </footer>
 </div>
 
+<div class="dock" id="dock">
+  <a class="btn btn-peach" href="https://t.me/barberlab_kh_demo_bot" target="_blank" rel="noopener">Спробувати бота</a>
+  <a class="btn btn-ghost" href="#contact">Хочу такого</a>
+</div>
+
 <script>
 // Контакти студії: впишіть сюди нік у Telegram і Instagram (без @)
 // Скільки безкоштовних місць лишилось (порожньо = не показувати)
@@ -511,9 +608,13 @@ var INSTAGRAM = "";
 if (TELEGRAM) { var tg = document.getElementById("tg-contact"); tg.href = "https://t.me/" + TELEGRAM; tg.textContent = "Написати в Telegram →"; }
 if (INSTAGRAM) { var ig = document.getElementById("ig-contact"); ig.href = "https://instagram.com/" + INSTAGRAM; ig.hidden = false; }
 
-// Липке меню: фон з'являється при прокрутці
-var nav = document.getElementById("nav");
-function onScroll(){ nav.classList.toggle("scrolled", window.scrollY > 40); }
+// Липке меню + нижня кнопка на телефоні
+var nav = document.getElementById("nav"), dock = document.getElementById("dock"), contact = document.getElementById("contact");
+function onScroll(){
+  nav.classList.toggle("scrolled", window.scrollY > 40);
+  var nearEnd = contact.getBoundingClientRect().top < window.innerHeight;
+  dock.classList.toggle("show", window.scrollY > 600 && !nearEnd);
+}
 window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 // Плавна поява блоків
@@ -521,6 +622,86 @@ if ("IntersectionObserver" in window) {
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, {threshold:.12, rootMargin:"0px 0px -40px 0px"});
   document.querySelectorAll(".reveal").forEach(function(el, i){ el.style.transitionDelay = (i % 3) * 80 + "ms"; io.observe(el); });
 } else { document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); }); }
+
+// Калькулятор неявок
+(function(){
+  var n = document.getElementById("c-n"), c = document.getElementById("c-c");
+  function fmt(x){ return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function fill(el){ el.style.setProperty("--p", (el.value - el.min) / (el.max - el.min) * 100 + "%"); }
+  function upd(){
+    fill(n); fill(c);
+    document.getElementById("o-n").textContent = n.value;
+    document.getElementById("o-c").textContent = fmt(c.value);
+    var loss = n.value * c.value * 4.3;
+    document.getElementById("o-loss").textContent = fmt(Math.round(loss / 100) * 100);
+    document.getElementById("o-save").textContent = fmt(Math.round(loss / 3 / 100) * 100);
+  }
+  n.addEventListener("input", upd); c.addEventListener("input", upd); upd();
+})();
+
+// Живий чат-демо в шапці
+(function(){
+  var body = document.getElementById("tg-body"), kb = document.getElementById("tg-kb");
+  var t1 = document.querySelector(".toast.t1"), t2 = document.querySelector(".toast.t2"), hint = document.querySelector(".hint");
+  var pick = {}, auto = true, timers = [], started = false;
+  var steps = [
+    {say:"Привіт! Я бот Barber Lab ✂️ Оберіть послугу:", key:"svc", opts:["Стрижка — 450 ₴","Борода — 300 ₴","Стрижка + борода — 650 ₴"]},
+    {say:"Оберіть майстра:", key:"who", opts:["Олег","Макс"]},
+    {say:"Вільний час завтра:", key:"time", opts:["11:00","14:00","16:30","18:00"]},
+    {say:function(){ return "Перевірте: " + pick.svc.split(" —")[0] + ", майстер " + pick.who + ", завтра о " + pick.time; }, key:"ok", opts:["✅ Підтвердити"]}
+  ];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function clear(){ timers.forEach(clearTimeout); timers = []; }
+  function add(text, who){
+    var m = document.createElement("div"); m.className = "msg " + who; m.textContent = text; body.appendChild(m);
+    while (body.children.length > 7) body.removeChild(body.firstChild);
+    return m;
+  }
+  function botSay(text, then){
+    var t = document.createElement("div"); t.className = "msg bot typing"; t.innerHTML = "<i></i><i></i><i></i>"; body.appendChild(t);
+    later(function(){ body.removeChild(t); add(text, "bot"); then && then(); }, 650);
+  }
+  function showKb(opts, onPick){
+    kb.innerHTML = "";
+    opts.forEach(function(o, i){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = o;
+      if (opts.length % 2 && i === opts.length - 1) b.className = "wide";
+      if (opts.length === 1) b.className = "wide go";
+      b.onclick = function(e){ if (e.isTrusted && auto) { auto = false; clear(); hint.style.display = "none"; } onPick(o); };
+      kb.appendChild(b);
+    });
+    if (auto) later(function(){
+      var bs = kb.querySelectorAll("button"); var b = bs[Math.min(1, bs.length - 1)];
+      b.classList.add("auto"); later(function(){ b.click(); }, 500);
+    }, 1400);
+  }
+  function step(i){
+    if (i >= steps.length) return finish();
+    var s = steps[i];
+    botSay(typeof s.say === "function" ? s.say() : s.say, function(){
+      showKb(s.opts, function(o){ kb.innerHTML = ""; pick[s.key] = o; add(o, "me"); later(function(){ step(i + 1); }, 300); });
+    });
+  }
+  function finish(){
+    botSay("Готово, ви записані! 🎉 Нагадаю за добу і за 2 години.", function(){
+      document.getElementById("toast-info").textContent = pick.svc.split(" —")[0] + " · завтра " + pick.time;
+      t1.classList.add("show"); later(function(){ t2.classList.add("show"); }, 1200);
+      kb.innerHTML = "";
+      var again = document.createElement("button"); again.type = "button"; again.textContent = "↺ Ще раз";
+      again.onclick = function(){ restart(); };
+      var real = document.createElement("a"); real.className = "go"; real.textContent = "Справжній бот →";
+      real.href = "https://t.me/barberlab_kh_demo_bot"; real.target = "_blank"; real.rel = "noopener";
+      kb.appendChild(again); kb.appendChild(real);
+      if (auto) later(restart, 5000);
+    });
+  }
+  function restart(){ clear(); body.innerHTML = ""; kb.innerHTML = ""; pick = {}; t1.classList.remove("show"); t2.classList.remove("show"); step(0); }
+  function start(){ if (!started) { started = true; step(0); } }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) auto = false;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function(es, o){ if (es[0].isIntersecting) { start(); o.disconnect(); } }).observe(body);
+  } else start();
+})();
 </script>
 </body>
 </html>
